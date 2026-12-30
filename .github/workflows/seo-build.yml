@@ -1,0 +1,33 @@
+name: Auto Build SEO & Sitemap
+
+on:
+  push:
+    paths:
+      - 'archives.json'
+      - 'scripts/build-seo.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run SEO build script
+        run: node scripts/build-seo.js
+
+      - name: Commit updated files
+        run: |
+          git config --global user.name "LNY-SEO-Bot"
+          git config --global user.email "bot@lnydigital.local"
+          git add sitemap.xml index.html
+          git diff --staged --quiet || (git commit -m "[Automated] Update SEO HTML & Sitemap" && git push)
